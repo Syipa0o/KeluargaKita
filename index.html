@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FAF6F0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>KeluargaKita — Mama, Bapak & Syifa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAF6F0;
+      color: #2C2523;
+      overscroll-behavior-y: none;
+    }
+    .chat-bg {
+      background-color: #FAF6F0;
+      background-image: radial-gradient(#E3D7C8 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="h-[100dvh] w-full overflow-hidden flex flex-col">
+
+  <!-- HALAMAN MASUK -->
+  <div id="loginView" class="h-full w-full overflow-y-auto flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white/95 backdrop-blur border border-[#EAE0D5] rounded-[2rem] shadow-xl p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-[#D96B43] to-[#C05630] text-white flex items-center justify-center text-3xl shadow-md">🏡</div>
+        <h1 class="text-2xl font-extrabold text-[#2C2523]">KeluargaKita</h1>
+        <p class="text-xs text-[#7D6E68]">Obrolan hangat Mama, Bapak &amp; Syifa</p>
+      </div>
+
+      <div class="space-y-2.5">
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#7D6E68]">1. Pilih Siapa Kamu</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" onclick="selectRole('Mama')" id="role-Mama" class="role-btn flex flex-col items-center p-3 rounded-2xl border-2 border-[#EAE0D5] bg-[#FAF6F0]/60 transition">
+            <span class="text-2xl mb-1">👩🏻</span>
+            <span class="font-bold text-sm">Mama</span>
+          </button>
+          <button type="button" onclick="selectRole('Bapak')" id="role-Bapak" class="role-btn flex flex-col items-center p-3 rounded-2xl border-2 border-[#EAE0D5] bg-[#FAF6F0]/60 transition">
+            <span class="text-2xl mb-1">👨🏻</span>
+            <span class="font-bold text-sm">Bapak</span>
+          </button>
+          <button type="button" onclick="selectRole('Syifa')" id="role-Syifa" class="role-btn flex flex-col items-center p-3 rounded-2xl border-2 border-[#EAE0D5] bg-[#FAF6F0]/60 transition">
+            <span class="text-2xl mb-1">👧🏻</span>
+            <span class="font-bold text-sm">Syifa</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#7D6E68]">2. Kode Ruang Keluarga</label>
+        <input id="roomCodeInput" type="text" maxlength="20" placeholder="Contoh: SYIFA-KELUARGA" class="w-full px-4 py-3.5 rounded-2xl border-2 border-[#EAE0D5] bg-[#FAF6F0]/50 font-bold uppercase tracking-wider focus:outline-none focus:border-[#D96B43]" />
+        <p class="text-[11px] text-[#7D6E68]">Gunakan kode yang sama di HP Mama, Bapak, dan Syifa.</p>
+      </div>
+
+      <button onclick="enterChat()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#D96B43] to-[#C25934] text-white font-bold text-base shadow-lg active:scale-95 transition">
+        Masuk ke Ruang Obrolan →
+      </button>
+    </div>
+  </div>
+
+  <!-- HALAMAN OBROLAN -->
+  <div id="chatView" class="hidden h-full w-full max-w-2xl mx-auto flex flex-col bg-white sm:border-x border-[#EAE0D5]">
+    <!-- Header -->
+    <header class="bg-white/95 backdrop-blur border-b border-[#EAE0D5] px-3.5 py-3 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="myAvatar" class="w-10 h-10 rounded-2xl bg-[#D96B43] text-white flex items-center justify-center text-xl shrink-0">👧🏻</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h2 id="roomTitle" class="font-extrabold text-sm truncate">KeluargaKita</h2>
+            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#E8F1EC] text-[#3F624D]">Aktif</span>
+          </div>
+          <p id="statusText" class="text-[11px] text-[#5C836B] font-medium truncate">Siap mengobrol</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="shareToMama()" class="px-2.5 py-1.5 rounded-xl bg-[#E8F1EC] text-[#3F624D] text-xs font-bold hover:opacity-90">
+          📤 Kirim ke Mama
+        </button>
+        <button onclick="toggleTextSize()" class="px-2.5 py-1.5 rounded-xl bg-[#FAF6F0] border border-[#EAE0D5] text-xs font-bold">
+          Aa
+        </button>
+        <button onclick="logout()" class="px-2.5 py-1.5 rounded-xl bg-[#FAF6F0] border border-[#EAE0D5] text-xs font-bold text-[#7D6E68]">
+          Keluar
+        </button>
+      </div>
+    </header>
+
+    <!-- Banner Notifikasi & Tes Suara -->
+    <div class="bg-[#FDF1EC] border-b border-[#F3DCD2] px-3.5 py-2 flex items-center justify-between gap-2 text-xs shrink-0">
+      <span class="text-[#8C4327] font-medium">🔔 Biar Mama langsung dengar saat chat masuk:</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="testBell()" class="px-2.5 py-1 rounded-lg bg-white border border-[#E6C5B8] text-[#B84D27] font-bold">🔊 Tes Suara</button>
+        <button id="notifBtn" onclick="enableNotifications()" class="px-2.5 py-1 rounded-lg bg-[#D96B43] text-white font-bold">Aktifkan Notif</button>
+      </div>
+    </div>
+
+    <!-- Daftar Pesan -->
+    <main id="messagesBox" class="flex-1 overflow-y-auto chat-bg p-4 space-y-3"></main>
+
+    <!-- Pesan Cepat -->
+    <div class="bg-white border-t border-[#EAE0D5] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+      <button onclick="sendQuick('Assalamualaikum, lagi apa? 😊')" class="shrink-0 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EAE0D5] text-xs font-semibold">Assalamualaikum 😊 👋</button>
+      <button onclick="sendQuick('Syifa sudah sampai dengan selamat ya Ma, Pak 🏫')" class="shrink-0 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EAE0D5] text-xs font-semibold">Sudah sampai 🏫</button>
+      <button onclick="sendQuick('Jangan lupa makan ya ❤️')" class="shrink-0 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EAE0D5] text-xs font-semibold">Jangan lupa makan 🍚</button>
+      <button onclick="sendQuick('Tolong jemput Syifa ya 🚗')" class="shrink-0 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EAE0D5] text-xs font-semibold">Tolong jemput 🚗</button>
+    </div>
+
+    <!-- Input Bar -->
+    <footer class="bg-white border-t border-[#EAE0D5] p-3 shrink-0">
+      <div id="recordingBar" class="hidden items-center justify-between bg-[#FDF1EC] border border-[#F3DCD2] rounded-2xl px-4 py-2.5 mb-2">
+        <div class="flex items-center gap-2 text-xs font-bold text-[#C05630]">
+          <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+          <span>Merekam suara... <span id="recTimer">00:00</span></span>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="cancelRecording()" class="px-3 py-1 rounded-xl bg-white text-xs font-bold text-[#7D6E68]">Batal</button>
+          <button onclick="stopAndSendRecording()" class="px-3 py-1 rounded-xl bg-[#D96B43] text-white text-xs font-bold">Kirim VN</button>
+        </div>
+      </div>
+
+      <form onsubmit="handleSendText(event)" class="flex items-center gap-2">
+        <label class="w-10 h-10 rounded-2xl bg-[#FAF6F0] border border-[#EAE0D5] flex items-center justify-center cursor-pointer shrink-0 text-lg" title="Kirim PAP Foto">
+          📷
+          <input id="photoInput" type="file" accept="image/*" class="hidden" onchange="openPhotoModal(event)" />
+        </label>
+        <button type="button" onclick="startRecording()" class="w-10 h-10 rounded-2xl bg-[#FAF6F0] border border-[#EAE0D5] flex items-center justify-center shrink-0 text-lg" title="Kirim Voice Note">
+          🎙️
+        </button>
+        <input id="msgInput" type="text" placeholder="Tulis pesan untuk keluarga..." oninput="sendTypingSignal()" class="flex-1 px-4 py-2.5 rounded-2xl bg-[#FAF6F0] border border-[#EAE0D5] text-sm focus:outline-none focus:border-[#D96B43]" />
+        <button type="submit" class="px-4 py-2.5 rounded-2xl bg-[#D96B43] text-white font-bold text-sm shrink-0">
+          Kirim
+        </button>
+      </form>
+    </footer>
+  </div>
+
+  <!-- MODAL KIRIM PAP FOTO (SEKALI LIHAT / SIMPAN) -->
+  <div id="photoModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base">Kirim PAP Foto</h3>
+        <button onclick="closePhotoModal()" class="text-sm font-bold text-[#7D6E68]">✕</button>
+      </div>
+      <img id="photoPreview" src="" alt="Preview" class="w-full max-h-64 object-cover rounded-2xl bg-[#FAF6F0]" />
+      <div class="flex gap-2">
+        <button type="button" onclick="setViewOnce(false)" id="btnKeepPhoto" class="flex-1 py-2 rounded-xl border-2 border-[#D96B43] bg-[#FDF1EC] text-[#B84D27] text-xs font-bold">🖼️ Simpan di Chat</button>
+        <button type="button" onclick="setViewOnce(true)" id="btnOncePhoto" class="flex-1 py-2 rounded-xl border-2 border-[#EAE0D5] text-[#7D6E68] text-xs font-bold">💣 Sekali Lihat</button>
+      </div>
+      <input id="photoCaption" type="text" placeholder="Tambah keterangan foto..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF6F0] border border-[#EAE0D5] text-xs" />
+      <button onclick="sendPhotoMessage()" class="w-full py-3 rounded-2xl bg-[#D96B43] text-white font-bold text-sm">Kirim Foto Sekarang</button>
+    </div>
+  </div>
+
+  <!-- MODAL LIHAT FOTO SEKALI LIHAT -->
+  <div id="viewerModal" class="hidden fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-4 text-white">
+    <div class="w-full max-w-md flex justify-between items-center mb-3">
+      <span id="viewerTitle" class="text-xs font-bold">Foto dari Keluarga</span>
+      <button onclick="closeViewer()" class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold">Tutup ✕</button>
+    </div>
+    <img id="viewerImg" src="" alt="Foto" class="max-h-[75vh] rounded-2xl object-contain" />
+    <p id="viewerCaption" class="mt-3 text-sm text-center text-white/90"></p>
+  </div>
+
+  <script>
+    const AVATARS = { Mama: '👩🏻', Bapak: '👨🏻', Syifa: '👧🏻' };
+    let state = {
+      role: 'Syifa',
+      room: '',
+      largeText: false,
+      messages: [],
+      openedOnceIds: JSON.parse(localStorage.getItem('kk_opened_once') || '[]'),
+      pendingPhotoData: '',
+      isViewOnce: false,
+      ws: null
+    };
+
+    // Inisialisasi dari URL (?room=...&role=...)
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(location.search);
+      const savedRole = params.get('role') || localStorage.getItem('kk_role') || 'Syifa';
+      const savedRoom = params.get('room') || localStorage.getItem('kk_room') || '';
+      selectRole(savedRole);
+      if (savedRoom) document.getElementById('roomCodeInput').value = savedRoom;
+    });
+
+    function selectRole(role) {
+      state.role = role;
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        btn.classList.remove('border-[#D96B43]', 'bg-[#FDF1EC]');
+        btn.classList.add('border-[#EAE0D5]', 'bg-[#FAF6F0]/60');
+      });
+      const active = document.getElementById('role-' + role);
+      if (active) {
+        active.classList.remove('border-[#EAE0D5]', 'bg-[#FAF6F0]/60');
+        active.classList.add('border-[#D96B43]', 'bg-[#FDF1EC]');
+      }
+    }
+
+    function enterChat() {
+      const rawRoom = document.getElementById('roomCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      if (!rawRoom) return alert('Isi Kode Ruang Keluarga dulu ya!');
+      state.room = rawRoom;
+      localStorage.setItem('kk_role', state.role);
+      localStorage.setItem('kk_room', state.room);
+
+      if (state.role === 'Mama' || state.role === 'Bapak') state.largeText = true;
+
+      document.getElementById('myAvatar').textContent = AVATARS[state.role];
+      document.getElementById('roomTitle').textContent = `Ruang ${state.room} (${state.role})`;
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('chatView').classList.remove('hidden');
+
+      state.messages = JSON.parse(localStorage.getItem('kk_msgs_' + state.room) || '[]');
+      renderMessages();
+      connectRealtime();
+    }
+
+    function logout() {
+      if (state.ws) state.ws.close();
+      document.getElementById('chatView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    // Koneksi Real-time antar HP via PieHost / WebSocket Publik
+    function connectRealtime() {
+      const channel = 'keluargakita-' + state.room.toLowerCase();
+      const ws = new WebSocket(`wss://free.blr2.piesocket.com/v3/${channel}?api_key=VCXCEuvhGcBDP7XhiJJUDvR1e1D3eiVjgZ9VRiaV&notify_self=0`);
+      state.ws = ws;
+
+      ws.onopen = () => {
+        document.getElementById('statusText').textContent = '🟢 Terhubung • Online';
+        ws.send(JSON.stringify({ type: 'presence', sender: state.role }));
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const packet = JSON.parse(event.data);
+          if (packet.type === 'presence') {
+            document.getElementById('statusText').textContent = `🟢 ${packet.sender} sedang Online`;
+            ws.send(JSON.stringify({ type: 'presence_ack', sender: state.role }));
+          } else if (packet.type === 'presence_ack') {
+            document.getElementById('statusText').textContent = `🟢 ${packet.sender} sedang Online`;
+          } else if (packet.type === 'typing') {
+            document.getElementById('statusText').textContent = `✍️ ${packet.sender} sedang mengetik...`;
+            clearTimeout(window.typingTimer);
+            window.typingTimer = setTimeout(() => {
+              document.getElementById('statusText').textContent = `🟢 ${packet.sender} sedang Online`;
+            }, 2500);
+          } else if (packet.type === 'read') {
+            state.messages.forEach(m => { if (m.sender === state.role) m.read = true; });
+            saveAndRender();
+          } else if (packet.type === 'chat') {
+            receiveMessage(packet.payload);
+          }
+        } catch (e) {}
+      };
+
+      ws.onclose = () => {
+        document.getElementById('statusText').textContent = 'Menyambungkan ulang...';
+        setTimeout(connectRealtime, 3000);
+      };
+    }
+
+    function broadcast(data) {
+      if (state.ws && state.ws.readyState === WebSocket.OPEN) {
+        state.ws.send(JSON.stringify(data));
+      }
+    }
+
+    function sendTypingSignal() {
+      broadcast({ type: 'typing', sender: state.role });
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function pushMessage(payload) {
+      state.messages.push(payload);
+      saveAndRender();
+      broadcast({ type: 'chat', payload });
+    }
+
+    function receiveMessage(payload) {
+      if (state.messages.some(m => m.id === payload.id)) return;
+      state.messages.push(payload);
+      saveAndRender();
+      testBell();
+      triggerSystemNotification(payload);
+      broadcast({ type: 'read', sender: state.role });
+    }
+
+    function saveAndRender() {
+      if (state.messages.length > 80) state.messages = state.messages.slice(-80);
+      localStorage.setItem('kk_msgs_' + state.room, JSON.stringify(state.messages));
+      renderMessages();
+    }
+
+    function handleSendText(e) {
+      e.preventDefault();
+      const input = document.getElementById('msgInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      pushMessage({
+        id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        sender: state.role,
+        kind: 'text',
+        text,
+        ts: Date.now(),
+        read: false
+      });
+    }
+
+    function sendQuick(text) {
+      pushMessage({
+        id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        sender: state.role,
+        kind: 'text',
+        text,
+        ts: Date.now(),
+        read: false
+      });
+    }
+
+    // PAP Foto (Kompres Otomatis agar Ringan)
+    function openPhotoModal(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 720;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          state.pendingPhotoData = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('photoPreview').src = state.pendingPhotoData;
+          setViewOnce(false);
+          document.getElementById('photoModal').classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function setViewOnce(val) {
+      state.isViewOnce = val;
+      document.getElementById('btnKeepPhoto').className = !val
+        ? 'flex-1 py-2 rounded-xl border-2 border-[#D96B43] bg-[#FDF1EC] text-[#B84D27] text-xs font-bold'
+        : 'flex-1 py-2 rounded-xl border-2 border-[#EAE0D5] text-[#7D6E68] text-xs font-bold';
+      document.getElementById('btnOncePhoto').className = val
+        ? 'flex-1 py-2 rounded-xl border-2 border-[#D96B43] bg-[#FDF1EC] text-[#B84D27] text-xs font-bold'
+        : 'flex-1 py-2 rounded-xl border-2 border-[#EAE0D5] text-[#7D6E68] text-xs font-bold';
+    }
+
+    function closePhotoModal() {
+      document.getElementById('photoModal').classList.add('hidden');
+      document.getElementById('photoCaption').value = '';
+    }
+
+    function sendPhotoMessage() {
+      if (!state.pendingPhotoData) return;
+      const caption = document.getElementById('photoCaption').value.trim();
+      pushMessage({
+        id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        sender: state.role,
+        kind: 'photo',
+        image: state.pendingPhotoData,
+        viewOnce: state.isViewOnce,
+        caption,
+        ts: Date.now(),
+        read: false
+      });
+      closePhotoModal();
+    }
+
+    function openImageViewer(msgId) {
+      const msg = state.messages.find(m => m.id === msgId);
+      if (!msg) return;
+      if (msg.viewOnce && msg.sender !== state.role && state.openedOnceIds.includes(msg.id)) {
+        return alert('Foto sekali lihat ini sudah dibuka dan terkunci.');
+      }
+      document.getElementById('viewerTitle').textContent = `PAP dari ${msg.sender} • ${formatTime(msg.ts)}`;
+      document.getElementById('viewerImg').src = msg.image;
+      document.getElementById('viewerCaption').textContent = msg.caption || '';
+      document.getElementById('viewerModal').classList.remove('hidden');
+
+      if (msg.viewOnce && msg.sender !== state.role) {
+        state.openedOnceIds.push(msg.id);
+        localStorage.setItem('kk_opened_once', JSON.stringify(state.openedOnceIds));
+        renderMessages();
+      }
+    }
+
+    function closeViewer() {
+      document.getElementById('viewerModal').classList.add('hidden');
+      document.getElementById('viewerImg').src = '';
+    }
+
+    // Voice Note
+    let mediaRecorder = null, audioChunks = [], recInterval = null, recSeconds = 0;
+
+    async function startRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        recSeconds = 0;
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.start();
+        document.getElementById('recordingBar').classList.remove('hidden');
+        document.getElementById('recordingBar').classList.add('flex');
+        recInterval = setInterval(() => {
+          recSeconds++;
+          const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
+          const s = String(recSeconds % 60).padStart(2, '0');
+          document.getElementById('recTimer').textContent = `${m}:${s}`;
+        }, 1000);
+      } catch (err) {
+        alert('Izinkan akses mikrofon di browser untuk mengirim Voice Note.');
+      }
+    }
+
+    function cancelRecording() {
+      if (mediaRecorder) {
+        mediaRecorder.stream.getTracks().forEach(t => t.stop());
+        mediaRecorder = null;
+      }
+      clearInterval(recInterval);
+      document.getElementById('recordingBar').classList.add('hidden');
+    }
+
+    function stopAndSendRecording() {
+      if (!mediaRecorder) return;
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(audioChunks, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          pushMessage({
+            id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            sender: state.role,
+            kind: 'audio',
+            audio: reader.result,
+            duration: document.getElementById('recTimer').textContent,
+            ts: Date.now(),
+            read: false
+          });
+        };
+        reader.readAsDataURL(blob);
+        mediaRecorder.stream.getTracks().forEach(t => t.stop());
+      };
+      mediaRecorder.stop();
+      clearInterval(recInterval);
+      document.getElementById('recordingBar').classList.add('hidden');
+    }
+
+    function renderMessages() {
+      const box = document.getElementById('messagesBox');
+      const textClass = state.largeText ? 'text-base leading-relaxed' : 'text-sm leading-relaxed';
+      box.innerHTML = state.messages.map(m => {
+        const isMe = m.sender === state.role;
+        const align = isMe ? 'justify-end' : 'justify-start';
+        const bubble = isMe
+          ? 'bg-gradient-to-br from-[#D96B43] to-[#C25934] text-white rounded-3xl rounded-br-md'
+          : 'bg-white border border-[#EAE0D5] text-[#2C2523] rounded-3xl rounded-bl-md';
+
+        let body = '';
+        if (m.kind === 'text') {
+          body = `<p class="${textClass} whitespace-pre-wrap break-words">${escapeHtml(m.text)}</p>`;
+        } else if (m.kind === 'photo') {
+          const alreadyOpened = state.openedOnceIds.includes(m.id);
+          if (m.viewOnce) {
+            body = `
+              <button onclick="openImageViewer('${m.id}')" class="flex items-center gap-2.5 px-3 py-2 rounded-2xl ${isMe ? 'bg-white/15' : 'bg-[#FDF1EC] text-[#B84D27]'} font-bold text-xs">
+                <span>${alreadyOpened && !isMe ? '🔒' : '💣'}</span>
+                <span>${alreadyOpened && !isMe ? 'Foto sudah dibuka' : 'Foto Sekali Lihat (Ketuk)'}</span>
+              </button>
+              ${m.caption ? `<p class="mt-1.5 text-xs">${escapeHtml(m.caption)}</p>` : ''}
+            `;
+          } else {
+            body = `
+              <img onclick="openImageViewer('${m.id}')" src="${m.image}" class="w-52 max-h-60 object-cover rounded-2xl cursor-pointer mb-1" />
+              ${m.caption ? `<p class="${textClass}">${escapeHtml(m.caption)}</p>` : ''}
+            `;
+          }
+        } else if (m.kind === 'audio') {
+          body = `
+            <div class="space-y-1">
+              <div class="text-xs font-bold">🎙️ Pesan Suara (${m.duration || '00:03'})</div>
+              <audio controls src="${m.audio}" class="h-8 w-52"></audio>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="flex ${align}">
+            <div class="max-w-[80%] px-4 py-2.5 shadow-sm ${bubble}">
+              ${!isMe ? `<div class="text-[11px] font-extrabold text-[#D96B43] mb-0.5">${AVATARS[m.sender] || ''} ${m.sender}</div>` : ''}
+              ${body}
+              <div class="mt-1 flex items-center justify-end gap-1 text-[10px] ${isMe ? 'text-white/80' : 'text-[#7D6E68]'}">
+                <span>${formatTime(m.ts)}</span>
+                ${isMe ? `<span>${m.read ? '✓✓' : '✓'}</span>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function toggleTextSize() {
+      state.largeText = !state.largeText;
+      renderMessages();
+    }
+
+    // Suara Dering Lonceng Jernih (Web Audio API)
+    function testBell() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.11);
+          gain.gain.setValueAtTime(0.25, ctx.currentTime + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.11 + 0.5);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.11);
+          osc.stop(ctx.currentTime + idx * 0.11 + 0.55);
+        });
+        if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+      } catch (e) {}
+    }
+
+    function enableNotifications() {
+      testBell();
+      if ('Notification' in window) {
+        Notification.requestPermission().then(perm => {
+          if (perm === 'granted') {
+            document.getElementById('notifBtn').textContent = 'Notif Aktif ✓';
+            new Notification('KeluargaKita Aktif!', { body: 'Notifikasi chat dari Syifa & Bapak siap berbunyi.' });
+          }
+        });
+      }
+    }
+
+    function triggerSystemNotification(msg) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const body = msg.kind === 'text' ? msg.text : msg.kind === 'photo' ? '📷 Mengirim PAP Foto' : '🎙️ Mengirim Voice Note';
+        new Notification(`Pesan dari ${msg.sender}`, { body });
+      }
+    }
+
+    function shareToMama() {
+      const baseUrl = location.origin + location.pathname;
+      const mamaLink = `${baseUrl}?room=${encodeURIComponent(state.room)}&role=Mama`;
+      const text = `Assalamualaikum Ma, ayo chat lewat aplikasi keluarga kita biar notifnya langsung masuk ke HP Mama:\n${mamaLink}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+  </script>
+</body>
+</html>
